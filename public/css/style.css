@@ -643,4 +643,38 @@ ul {
         position: static;
         order: 2;
     }
+
+
+    .catalog-filter-bar {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        padding: 20px;
+        margin-bottom: 25px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        align-items: end;
+    }
+
+    .catalog-filter-bar .form-group {
+        margin-bottom: 0;
+    }
+
+    .catalog-filter-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .catalog-empty-message {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        padding: 20px;
+        margin-bottom: 20px;
+        text-align: center;
+        color: var(--text-muted);
+    }
 }
