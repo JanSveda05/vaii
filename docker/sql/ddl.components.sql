@@ -15,6 +15,14 @@ CREATE TABLE `components` (
     CONSTRAINT `fk_component_category` FOREIGN KEY (`categoryId`) REFERENCES `categories`(`id`) ON DELETE SET NULL
 ) DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+CREATE TABLE `users` (
+     `id` INT AUTO_INCREMENT PRIMARY KEY,
+     `name` VARCHAR(100) NOT NULL,
+     `email` VARCHAR(150) NOT NULL UNIQUE,
+     `password` VARCHAR(255) NOT NULL,
+     `role` VARCHAR(20) NOT NULL DEFAULT 'user'
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 INSERT INTO `categories` (`id`, `name`, `slug`) VALUES
     (1, 'Procesory', 'procesory'),

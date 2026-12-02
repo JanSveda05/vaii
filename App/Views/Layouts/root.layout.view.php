@@ -45,6 +45,16 @@
                 </a></li>
             <li><a href="#">Komunita</a></li>
             <li><a href="#">Profil</a></li>
+            <li>
+                <?php if ($user->isLoggedIn()): ?>
+                    <span class="me-2">Prihlásený: <?= e($user->getName()) ?></span>
+                    <form method="post" action="<?= $link->url('auth.logout') ?>" class="d-inline">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Odhlásiť sa</button>
+                    </form>
+                <?php else: ?>
+                    <a href="<?= $link->url('auth.login') ?>" class="btn btn-outline-primary btn-sm">Prihlásiť sa</a>
+                <?php endif ?>
+            </li>
         </ul>
     </nav>
 </header>

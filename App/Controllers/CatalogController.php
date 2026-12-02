@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+
 use App\Models\Component;
 use App\Models\Category;
 use Framework\Core\BaseController;
@@ -8,6 +9,7 @@ use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 use App\Configuration;
+use App\Models\User;
 
 class CatalogController extends BaseController
 {
@@ -15,6 +17,20 @@ class CatalogController extends BaseController
     {
         $components = Component::getAll(orderBy: 'id DESC');
         return $this->html(['components' => $components]);
+    }
+
+    public function authorize(Request $request, string $action): bool
+    {
+        if ($action === 'index') {
+            return true;
+        }
+
+        if (!$this->user->isLoggedIn()) {
+            return false;
+        }
+
+        $identity = $this->user->getIdentity();
+        return $identity instanceof User && $identity->getRole() === 'admin';
     }
 
     public function add(Request $request): Response
