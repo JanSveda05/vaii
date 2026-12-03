@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\Category;
+use App\Models\User;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
@@ -14,6 +15,16 @@ class CategoryController extends BaseController
     {
         $categories = Category::getAll(orderBy: '`name` ASC');
         return $this->html(['categories' => $categories]);
+    }
+
+    public function authorize(Request $request, string $action): bool
+    {
+        if (!$this->user->isLoggedIn()) {
+            return false;
+        }
+
+        $identity = $this->user->getIdentity();
+        return $identity instanceof User && $identity->getRole() === 'admin';
     }
 
     public function add(Request $request): Response
@@ -50,7 +61,6 @@ class CategoryController extends BaseController
         if ($category->getSlug() === '') {
             $errors[] = 'Slug nesmie byť prázdny.';
         } else {
-            // Kontrola unikátnosti slugu v databáze
             $existing = Category::getAll('`slug` = ?', [$slug]);
             if (count($existing) > 0 && $existing[0]->getId() !== $category->getId()) {
                 $errors[] = 'Kategória s týmto slugom už existuje.';
@@ -80,7 +90,7 @@ class CategoryController extends BaseController
     private function findCategory(int $id): Category
     {
         $category = Category::getOne($id);
-        if ($category == null) {
+        if ($category === null) {
             throw new HttpException(404, 'Kategória nebola nájdená.');
         }
         return $category;

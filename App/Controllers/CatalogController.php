@@ -16,7 +16,13 @@ class CatalogController extends BaseController
     public function index(Request $request): Response
     {
         $components = Component::getAll(orderBy: 'id DESC');
-        return $this->html(['components' => $components]);
+        $identity = $this->user->isLoggedIn() ? $this->user->getIdentity() : null;
+        $isAdmin = $identity instanceof User && $identity->getRole() === 'admin';
+
+        return $this->html([
+            'components' => $components,
+            'isAdmin' => $isAdmin,
+        ]);
     }
 
     public function authorize(Request $request, string $action): bool

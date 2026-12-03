@@ -1,6 +1,7 @@
 <?php
 /** @var \App\Models\Component[] $components */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var bool $isAdmin */
 
 use App\Configuration;
 
@@ -17,8 +18,10 @@ sort($categoriesList, SORT_NATURAL | SORT_FLAG_CASE);
     <div class="catalog-header-bar">
         <h1 class="page-title">Katalóg komponentov</h1>
         <div>
-            <a href="<?= $link->url('category.index') ?>" class="btn btn-secondary btn-catalog-add me-2">Spravovať kategórie</a>
-            <a href="<?= $link->url('catalog.add') ?>" class="btn btn-primary btn-catalog-add">Pridať nový komponent</a>
+            <?php if ($isAdmin): ?>
+                <a href="<?= $link->url('category.index') ?>" class="btn btn-secondary btn-catalog-add me-2">Spravovať kategórie</a>
+                <a href="<?= $link->url('catalog.add') ?>" class="btn btn-primary btn-catalog-add">Pridať nový komponent</a>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -88,6 +91,7 @@ sort($categoriesList, SORT_NATURAL | SORT_FLAG_CASE);
                 <div class="product-card-bottom">
                     <div class="product-price"><?= e($component->getPrice()) ?> €</div>
 
+                    <?php if ($isAdmin): ?>
                     <div class="product-actions">
                         <a href="<?= $link->url('catalog.edit', ['id' => $component->getId()]) ?>" class="btn btn-secondary btn-action">Upraviť</a>
 
@@ -96,6 +100,7 @@ sort($categoriesList, SORT_NATURAL | SORT_FLAG_CASE);
                             <button type="submit" class="btn btn-secondary btn-action btn-action-delete">Zmazať</button>
                         </form>
                     </div>
+                    <?php endif; ?>
                 </div>
             </div>
         <?php endforeach; ?>

@@ -25,38 +25,45 @@
     <input type="checkbox" id="menu-toggle" class="menu-toggle-checkbox">
     <label for="menu-toggle" class="menu-icon">&#9776;</label>
 
-    <nav class="main-nav">
-        <ul>
-            <li>
-                <a href="<?= $link->url('home.index') ?>"
-                   class="<?= (!isset($_GET['c']) || $_GET['c'] === 'Home' || $_GET['c'] === 'home') ? 'active' : '' ?>">
-                    Domov
-                </a>
-            </li>
-            <li>
-                <a href="<?= $link->url('configurator.index') ?>"
-                   class="<?= (isset($_GET['c']) && strtolower($_GET['c']) === 'configurator') ? 'active' : '' ?>">
-                    Konfigurátor
-                </a>
-            </li>
-            <li><a href="<?= $link->url('catalog.index') ?>"
-                   class="<?= (isset($_GET['c']) && strtolower($_GET['c']) === 'catalog') ? 'active' : '' ?>">
-                    Katalóg
-                </a></li>
-            <li><a href="#">Komunita</a></li>
-            <li><a href="#">Profil</a></li>
-            <li>
+    <div class="header-right">
+            <nav class="main-nav">
+                <ul>
+                    <li>
+                        <a href="<?= $link->url('home.index') ?>"
+                           class="<?= (!isset($_GET['c']) || $_GET['c'] === 'Home' || $_GET['c'] === 'home') ? 'active' : '' ?>">
+                            Domov
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= $link->url('configurator.index') ?>"
+                           class="<?= (isset($_GET['c']) && strtolower($_GET['c']) === 'configurator') ? 'active' : '' ?>">
+                            Konfigurátor
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= $link->url('catalog.index') ?>"
+                           class="<?= (isset($_GET['c']) && strtolower($_GET['c']) === 'catalog') ? 'active' : '' ?>">
+                            Katalóg
+                        </a>
+                    </li>
+                    <li><a href="#">Komunita</a></li>
+                    <?php if ($user->isLoggedIn()): ?>
+                        <li><a href="#">Profil</a></li>
+                    <?php endif ?>
+                </ul>
+            </nav>
+
+            <div class="header-auth">
                 <?php if ($user->isLoggedIn()): ?>
-                    <span class="me-2">Prihlásený: <?= e($user->getName()) ?></span>
-                    <form method="post" action="<?= $link->url('auth.logout') ?>" class="d-inline">
-                        <button type="submit" class="btn btn-outline-secondary btn-sm">Odhlásiť sa</button>
+                    <span class="auth-user-label">Prihlásený: <?= e($user->getName()) ?></span>
+                    <form method="post" action="<?= $link->url('auth.logout') ?>" class="logout-form">
+                        <button type="submit" class="btn btn-secondary btn-action">Odhlásiť sa</button>
                     </form>
                 <?php else: ?>
-                    <a href="<?= $link->url('auth.login') ?>" class="btn btn-outline-primary btn-sm">Prihlásiť sa</a>
+                    <a href="<?= $link->url('auth.login') ?>" class="btn btn-secondary btn-action">Prihlásiť sa</a>
                 <?php endif ?>
-            </li>
-        </ul>
-    </nav>
+            </div>
+        </div>
 </header>
 
 <?= $contentHTML ?>

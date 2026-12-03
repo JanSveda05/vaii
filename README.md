@@ -79,3 +79,17 @@ Aplikácia vedie používateľa krok za krokom pri výbere hlavných dielov. Aut
 ### Rozširujúce funkcie:
 * **Kontrola kompatibility:** Automatické overovanie kompatibility vybraných hardvérových dielov.
 * **Export zostavy:** Možnosť stiahnutia kompletného zoznamu vybranej zostavy a cien do dokumentu.
+
+## Testovacie účty
+
+Aplikácia rozlišuje používateľské roly **`user`** a **`admin`**:
+
+* **Administrátor (`role = admin`):**
+  * **E-mail:** `admin@pc.local`    
+  * **Heslo:** `password`
+  * **Oprávnenia:** Plný prístup ku katalógu (pridávanie, úprava a mazanie komponentov) aj k správe kategórií.
+
+* **Bežný používateľ (`role = user`):**
+  * **E-mail:** `user@pc.local`
+  * **Heslo:** `password`
+  * **Oprávnenia:** Prezeranie katalógu a odhlásenie; nemá oprávnenie upravovať katalóg ani spravovať kategórie.

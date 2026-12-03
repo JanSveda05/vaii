@@ -23,6 +23,18 @@ CREATE TABLE `users` (
      `role` VARCHAR(20) NOT NULL DEFAULT 'user'
 ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+INSERT INTO `users` (`name`, `email`, `password`, `role`) VALUES (
+  'Admin',
+  'admin@pc.local',
+  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+  'admin'
+), (
+  'User',
+  'user@pc.local',
+  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+  'user'
+);
+
 
 INSERT INTO `categories` (`id`, `name`, `slug`) VALUES
     (1, 'Procesory', 'procesory'),
