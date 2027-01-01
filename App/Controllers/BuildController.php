@@ -76,14 +76,89 @@ class BuildController extends BaseController
 
         $existing = BuildComponent::getAll('`buildId` = ?', [$build->getId()]);
         $selected = [];
-        foreach ($existing as $bc) {
-            $component = $bc->getOneRelated(Component::class);
+        foreach ($existing as $comp) {
+            $component = $comp->getOneRelated(Component::class);
             if ($component !== null && $component->getCategoryId() !== null) {
                 $selected[$component->getCategoryId()] = $component->getId();
             }
         }
 
         return $this->renderConfigurator($build, $selected, []);
+    }
+
+    public function save(Request $request): Response
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+
+        $id = (int)$request->post('id');
+        if ($id > 0) {
+            $build = $this->findBuild($id);
+            $this->checkOwnership($build);
+        } else {
+            $build = new Build();
+            $build->setUserId($this->user->getId());
+            $build->setCreatedAt(date('Y-m-d H:i:s'));
+        }
+
+        $name = trim((string)$request->post('name'));
+        $build->setName($name);
+
+        $errors = [];
+        if ($name === '') {
+            $errors[] = 'Názov zostavy nesmie byť prázdny.';
+        } elseif (mb_strlen($name) > 150) {
+            $errors[] = 'Názov zostavy môže mať najviac 150 znakov.';
+        }
+
+        $rawComponents = $request->post('components');
+        $selected = [];
+        $validComponents = [];
+        $totalPrice = 0.0;
+
+        if (is_array($rawComponents)) {
+            foreach ($rawComponents as $categoryId => $componentId) {
+                $compId = (int)$componentId;
+                if ($compId <= 0) {
+                    continue;
+                }
+                $component = Component::getOne($compId);
+                if ($component === null) {
+                    $errors[] = 'Vybraný komponent neexistuje.';
+                    continue;
+                }
+                $selected[(int)$categoryId] = $compId;
+                $validComponents[$compId] = $component;
+                $totalPrice += (float)$component->getPrice();
+            }
+        }
+
+        if (count($validComponents) === 0) {
+            $errors[] = 'Vyber do zostavy aspoň jeden komponent.';
+        }
+
+        if (count($errors) > 0) {
+            return $this->renderConfigurator($build, $selected, $errors);
+        }
+
+        $build->setPriceTotal(number_format($totalPrice, 2, '.', ''));
+        $build->save();
+
+        $oldItems = BuildComponent::getAll('`buildId` = ?', [$build->getId()]);
+        foreach ($oldItems as $oldItem) {
+            $oldItem->delete();
+        }
+
+        foreach ($validComponents as $component) {
+            $bc = new BuildComponent();
+            $bc->setBuildId($build->getId());
+            $bc->setComponentId($component->getId());
+            $bc->setQuantity(1);
+            $bc->save();
+        }
+
+        return $this->redirect($this->url('build.detail', ['id' => $build->getId()]));
     }
 
     private function renderConfigurator(Build $build, array $selected, array $errors): Response
