@@ -6,7 +6,7 @@ use Framework\Core\Model;
 
 class Component extends Model
 {
-    protected static ?array $fillable = ['name', 'categoryId', 'price', 'manufacturer', 'power_w', 'image'];
+    protected static ?array $fillable = ['name', 'price', 'manufacturer', 'power_w', 'image'];
 
     protected ?int $id = null;
     protected ?string $name = null;
@@ -24,8 +24,6 @@ class Component extends Model
     public function getPowerW(): ?int { return $this->power_w; }
     public function getImage(): ?string { return $this->image; }
 
-    public function setName(string $name): void { $this->name = $name; }
-    public function setCategoryId(int $categoryId): void { $this->categoryId = $categoryId; }
     public function getCategory(): ?Category
     {
         if ($this->categoryId === null) {
@@ -33,6 +31,9 @@ class Component extends Model
         }
         return $this->getOneRelated(Category::class, 'categoryId');
     }
+
+    public function setName(string $name): void { $this->name = $name; }
+    public function setCategoryId(?int $categoryId): void { $this->categoryId = $categoryId; }
     public function setPrice(string $price): void { $this->price = $price; }
     public function setManufacturer(string $manufacturer): void { $this->manufacturer = $manufacturer; }
     public function setPowerW(int $power_w): void { $this->power_w = $power_w; }

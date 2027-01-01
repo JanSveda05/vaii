@@ -72,30 +72,47 @@ class CatalogController extends BaseController
         $categoryId = $request->post('categoryId');
         $component->setCategoryId($categoryId !== '' && $categoryId != null ? (int)$categoryId : null);
 
-        $file = $request->file('image');
-
-        if ($file !== null && $file->getName() !== '') {
-            $fileName = time() . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getName());
-
-            if (!is_dir(Configuration::UPLOAD_DIR)) {
-                mkdir(Configuration::UPLOAD_DIR, 0755, true);
-            }
-            if (!$file->store(Configuration::UPLOAD_DIR . $fileName)) {
-                throw new HttpException(500, 'Nepodarilo sa uložiť súbor.');
-            }
-            $oldFileName = $component->getImage();
-            $component->setImage($fileName);
-            if ($oldFileName !== null && is_file(Configuration::UPLOAD_DIR . $oldFileName)) {
-                unlink(Configuration::UPLOAD_DIR . $oldFileName);
-            }
-        }
-
         $errors = [];
         if (empty($component->getName())) {
             $errors[] = 'Názov komponentu nesmie byť prázdny.';
         }
+        if (trim((string)$component->getManufacturer()) === '') {
+            $errors[] = 'Výrobca nesmie byť prázdny.';
+        }
         if ($component->getPrice() === null || (float)$component->getPrice() < 0) {
             $errors[] = 'Cena musí byť nezáporné číslo.';
+        }
+        if ($component->getPowerW() !== null && (int)$component->getPowerW() < 0) {
+            $errors[] = 'Spotreba musí byť nezáporné číslo.';
+        }
+        if ($categoryId !== null && Category::getOne((int)$categoryId) === null) {
+            $errors[] = 'Vybraná kategória neexistuje.';
+        }
+
+        $file = $request->file('image');
+        $hasNewFile = ($file !== null && $file->getName() !== '');
+        $allowedMime = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+        ];
+        $newFileName = null;
+
+        if ($hasNewFile) {
+            if (!$file->isOk()) {
+                $errors[] = 'Súbor sa nepodarilo nahrať: ' . $file->getErrorMessage();
+            } elseif ($file->getSize() > Configuration::MAX_UPLOAD_SIZE) {
+                $maxMb = (int)(Configuration::MAX_UPLOAD_SIZE / (1024 * 1024));
+                $errors[] = "Obrázok nesmie byť väčší ako {$maxMb} MB.";
+            } else {
+                $realMime = mime_content_type($file->getFileTempPath());
+                if ($realMime === false || !isset($allowedMime[$realMime])) {
+                    $formats = implode(', ', array_map('strtoupper', array_unique($allowedMime)));
+                    $errors[] = "Povolené formáty obrázka sú len: {$formats}.";
+                } else {
+                    $newFileName = bin2hex(random_bytes(8)) . '.' . $allowedMime[$realMime];
+                }
+            }
         }
 
         if (count($errors) > 0) {
@@ -104,6 +121,20 @@ class CatalogController extends BaseController
                 'categories' => Category::getAll(orderBy: '`name` ASC'),
                 'errors' => $errors
             ], 'form');
+        }
+
+        if ($hasNewFile && $newFileName !== null) {
+            if (!is_dir(Configuration::UPLOAD_DIR)) {
+                mkdir(Configuration::UPLOAD_DIR, 0755, true);
+            }
+            if (!$file->store(Configuration::UPLOAD_DIR . $newFileName)) {
+                throw new HttpException(500, 'Nepodarilo sa uložiť súbor.');
+            }
+            $oldFileName = $component->getImage();
+            $component->setImage($newFileName);
+            if ($oldFileName !== null && is_file(Configuration::UPLOAD_DIR . $oldFileName)) {
+                unlink(Configuration::UPLOAD_DIR . $oldFileName);
+            }
         }
 
         $component->save();
@@ -117,8 +148,12 @@ class CatalogController extends BaseController
         }
 
         $component = $this->findComponent((int)$request->post('id'));
+        $imageName = $component->getImage();
         $component->delete();
 
+        if ($imageName !== null && is_file(Configuration::UPLOAD_DIR . $imageName)) {
+            unlink(Configuration::UPLOAD_DIR . $imageName);
+        }
         return $this->redirect($this->url('catalog.index'));
     }
 

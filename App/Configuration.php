@@ -88,6 +88,11 @@ class Configuration
     public const UPLOAD_URL = '/uploads/';
 
     /**
+     * Maximum allowed file upload size in bytes. Files larger than this size will be rejected.
+     */
+    public const MAX_UPLOAD_SIZE = 2 * 1024 * 1024; // 2 MB
+
+    /**
      * Flag to require a whitelist of properties for Model::setFromRequest() (protection against mass assignment).
      * If true, the model must define `protected static ?array $fillable = [...]` or the allowed fields must be passed
      * to setFromRequest(), otherwise an exception is thrown.
