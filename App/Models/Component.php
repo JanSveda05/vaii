@@ -13,7 +13,7 @@ class Component extends Model
     protected ?int $categoryId = null;
     protected ?string $price = null;
     protected ?string $manufacturer = null;
-    protected ?int $power_w = null;
+    protected ?int $powerW = null;
     protected ?string $image = null;
 
     public function getId(): ?int { return $this->id; }
@@ -21,7 +21,7 @@ class Component extends Model
     public function getCategoryId(): ?int { return $this->categoryId; }
     public function getPrice(): ?string { return $this->price; }
     public function getManufacturer(): ?string { return $this->manufacturer; }
-    public function getPowerW(): ?int { return $this->power_w; }
+    public function getPowerW(): ?int { return $this->powerW; }
     public function getImage(): ?string { return $this->image; }
 
     public function getCategory(): ?Category
@@ -36,6 +36,6 @@ class Component extends Model
     public function setCategoryId(?int $categoryId): void { $this->categoryId = $categoryId; }
     public function setPrice(string $price): void { $this->price = $price; }
     public function setManufacturer(string $manufacturer): void { $this->manufacturer = $manufacturer; }
-    public function setPowerW(int $power_w): void { $this->power_w = $power_w; }
+    public function setPowerW(int $powerW): void { $this->powerW = $powerW; }
     public function setImage(?string $image): void { $this->image = $image; }
 }
